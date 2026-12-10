@@ -127,14 +127,14 @@ const AllServices = () => {
                   <div className="avatar absolute top-3 right-3 size-10 border-white shadow-lg tooltip" data-tip={service.providerName}>
                     <div className="mask mask-squircle w-full bg-white p-0.5">
                       <div className="mask mask-squircle w-full">
-                        <img src={service.providerImage} alt="Avatar" />
+                        <img src={service.providerImage} alt={service.providerName} />
                       </div>
                     </div>
                   </div>
                   <img
                     src={service.image}
                     className="max-w-full md:max-w-none h-64 object-cover md:-mx-6 md:-mt-6 mb-8 rounded-xl"
-                    alt=""
+                    alt={service.serviceName}
                     loading="lazy"
                   />
 
@@ -148,7 +148,7 @@ const AllServices = () => {
                   </h1>
 
                   <p className="text-base line-clamp-3 mb-5">
-                    Deploying an app to production may at the first few hours leave a sense of blindness on the state of our application. Questions like—Is every request going through smoothly? Will the servers suddenly run out of resources during some data crunching pro...
+                    {service.description}
                   </p>
 
                   <Link
