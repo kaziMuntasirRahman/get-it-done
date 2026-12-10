@@ -10,6 +10,7 @@ their booked services and stay updated with real-time changes.
 - **Update and Delete**: Users can manage their services by updating details or removing them.
 - **Comment and Ask Questions**: Engage with service providers by asking questions and leaving comments.
 - **View and Book Services**: Browse through available services and book the one that fits your needs.
+- **Search and Sort Services**: Search all services by name, description or area, and sort by newest first or by price (low to high / high to low). The All Services page shows a live result count and a friendly empty state with a clear-search action when nothing matches.
 - **Track Service Status**: Keep track of the progress or status of booked services.
 - **Service Categories**: Starting with Home Maintenance, including plumbing, electrical work, and handyman services.
 
