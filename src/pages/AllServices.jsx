@@ -13,10 +13,13 @@ const AllServices = () => {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("newest");
   const [totalCount, setTotalCount] = useState(0);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true)
+      setError("")
       try {
         const response = await axios.get(`https://get-it-done-server.vercel.app/services?page=${currentPage}&limit=${limit}&search=${encodeURIComponent(search)}&sort=${sort}`)
         setServices(response.data.result)
@@ -25,12 +28,13 @@ const AllServices = () => {
       } catch (err) {
         console.log(err)
         setServices([])
+        setError("Could not load services. Please check your connection and try again.")
       } finally {
         setLoading(false)
       }
     }
     fetchData()
-  }, [currentPage, limit, search, sort])
+  }, [currentPage, limit, search, sort, retryCount])
 
   const handleSearchChange = (e) => {
     setSearch(e.target.value)
@@ -39,6 +43,12 @@ const AllServices = () => {
 
   const handleSortChange = (e) => {
     setSort(e.target.value)
+    setCurrentPage(1)
+  }
+
+  const clearFilters = () => {
+    setSearch("")
+    setSort("newest")
     setCurrentPage(1)
   }
 
@@ -79,6 +89,11 @@ const AllServices = () => {
           <option value="price-low">Price: Low to High</option>
           <option value="price-high">Price: High to Low</option>
         </select>
+        {(search || sort !== "newest") && (
+          <button className="btn btn-outline" onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
 
       {/* Result count */}
@@ -89,6 +104,19 @@ const AllServices = () => {
             : `Showing ${services.length} of ${totalCount} service${totalCount === 1 ? "" : "s"}`}
           {search && ` for "${search}"`}
         </p>
+      )}
+
+      {error && !loading && (
+        <div className="w-[1200px] max-w-full text-center py-10 mb-6 bg-red-50 rounded-2xl shadow-md">
+          <h2 className="text-xl font-semibold text-red-700 mb-2">Something went wrong</h2>
+          <p className="text-gray-600">{error}</p>
+          <button
+            className="btn btn-outline btn-sm mt-6"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Try again
+          </button>
+        </div>
       )}
 
       <section className="w-[1200px] grid grid-cols-3 gap-4 justify-between">
@@ -102,7 +130,7 @@ const AllServices = () => {
                 <div className="skeleton h-4 w-full"></div>
               </div>
             ) :
-            services.length === 0 ?
+            services.length === 0 && !error ?
               <div className="col-span-3 text-center py-16 bg-white rounded-2xl shadow-md">
                 <h2 className="text-2xl font-semibold text-gray-700 mb-2">No services found</h2>
                 <p className="text-gray-500">
@@ -121,7 +149,7 @@ const AllServices = () => {
               </div> :
               services.map((service, index) => (
                 <article
-                  key={index}
+                  key={service._id || index}
                   className="flex flex-col md:w-full h-full py-6 md:p-8 bg-white md:focus-within:ring ring-teal-300 md:hover:shadow-teal md:focus-within:shadow-teal transition-all relative rounded-2xl md:shadow-sm-teal shadow-md hover:shadow-xl duration-500">
                   {/* Service Provider Image */}
                   <div className="avatar absolute top-3 right-3 size-10 border-white shadow-lg tooltip" data-tip={service.providerName}>
@@ -178,8 +206,9 @@ const AllServices = () => {
         <>
           <div className="join my-10">
             <button
-              className={`${currentPage === 1 && 'btn-disabled'} join-item btn`}
-              onClick={() => setCurrentPage(currentPage - 1)}>
+              className="join-item btn"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}>
               <GrPrevious />
             </button>
             {
@@ -196,8 +225,9 @@ const AllServices = () => {
               )
             }
             <button
-              className={`${currentPage === totalPage && 'btn-disabled'} join-item btn`}
-              onClick={() => setCurrentPage(currentPage + 1)}>
+              className="join-item btn"
+              disabled={currentPage === totalPage}
+              onClick={() => setCurrentPage((page) => Math.min(totalPage, page + 1))}>
               <GrNext />
             </button>
           </div>
