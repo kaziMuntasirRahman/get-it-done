@@ -151,6 +151,17 @@ const AllServices = () => {
                     {service.description}
                   </p>
 
+                  {(service.price !== undefined || service.area) && (
+                    <div className="flex items-center justify-between mb-5 text-sm">
+                      {service.price !== undefined && (
+                        <span className="font-semibold text-teal-700">${service.price}</span>
+                      )}
+                      {service.area && (
+                        <span className="text-gray-500">{service.area}</span>
+                      )}
+                    </div>
+                  )}
+
                   <Link
                     to={`/services/${service._id}`}
                     className="text-teal-700 font-semibold mt-auto max-w-fit inline-flex items-center gap-1">
